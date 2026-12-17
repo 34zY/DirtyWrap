@@ -1,5 +1,16 @@
 # DirtyWrap (CVE-2026-145930)
 
+[![CVE-2026-145930](https://img.shields.io/badge/CVE-2026--145930-red?style=flat-square)](https://github.com/34zY/DirtyWrap)
+[![Linux Kernel](https://img.shields.io/badge/Linux%20Kernel-kTLS%20%2F%20tls-007ec6?style=flat-square&logo=linux&logoColor=white)](https://www.kernel.org/doc/html/latest/networking/tls.html)
+[![LPE](https://img.shields.io/badge/Impact-local%20privilege%20escalation-orange?style=flat-square)](#impact)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Distros](https://img.shields.io/badge/validated-7%20distro%20targets-brightgreen?style=flat-square)](#matrice-de-validation)
+
+> Page cache corruption in the Linux kernel TLS module (kTLS): an unprivileged
+> local user overwrites the in-memory page cache of a root-owned setuid binary
+> (CVE-2026-145930). Full Linux kernel privilege escalation proof of concept,
+> validated on Debian, Ubuntu, Fedora, Arch Linux, openSUSE Leap and Alpine.
+
 Une corruption du page cache Linux via le module kernel `tls` (kTLS), démontrée par un
 PoC d'élévation de privilèges local.
 
@@ -112,4 +123,26 @@ décline toute responsabilité de l'usage qui en est fait.
 
 ## Licence
 
-MIT — voir le header SPDX de `dirtywrap.py`.
+MIT, voir le header SPDX de `dirtywrap.py`.
+
+---
+
+## In English (summary)
+
+**DirtyWrap** is a proof of concept for CVE-2026-145930, a page cache corruption
+bug in the Linux kernel TLS module (kTLS). An unprivileged local user can abuse
+`sk_msg_clone()`'s copy-cursor handling on the software kTLS send path to
+overwrite the in-memory page cache pages of a root-owned setuid binary
+(default: `/bin/su`). The write never marks the page dirty, so the on-disk
+file is untouched: `drop_caches` restores it. Running the corrupted binary
+executes attacker-chosen shellcode as root.
+
+- Two exploitation routes: deterministic (kernels >= 6.5, `splice_to_socket`)
+  and race-based (older kernels).
+- Requires `CONFIG_TLS=m` and an unprivileged local account.
+- Validated as a non-root user on 7 targets: WSL Kali, Debian 12, Ubuntu 24.04,
+  Fedora 42, Arch Linux, openSUSE Leap 15.6, Alpine.
+- Keywords: Linux kernel exploit, kTLS, page cache corruption, local privilege
+  escalation, LPE PoC, CVE-2026-145930, setuid, sk_msg_clone, splice.
+
+Research use only: test exclusively on systems you own or are authorized to audit.
